@@ -83,3 +83,8 @@ Backup[ ]of[ ]*.numbers/
 *.dep
 *.o
 **/Make/linux*
+
+# Casos de simulacion (resultados pesados, se regeneran con scripts/)
+cases/*
+!cases/BaseCase/
+*.orig
