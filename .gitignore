@@ -88,3 +88,7 @@ Backup[ ]of[ ]*.numbers/
 cases/*
 !cases/BaseCase/
 *.orig
+
+# Figuras de resultados (se versionan)
+!figuras/
+!figuras/*.png
