@@ -161,50 +161,131 @@ volScalarField Feff
      dimensionedScalar("Feff",dimless,1.0)
 );
 
-// Assigning values in porous media domain defined in toposetDict 
-forAll(porousCells,i)
+// Assigning values in porous media domain defined in toposetDict
+// gradType = uniform -> comportamiento original (eps constante)
+// gradType = linear  -> eps(x) continuo a traves del espesor (x perpendicular a la membrana)
+const word gradType = microstructureProperties.lookupOrDefault<word>("gradType", "uniform");
+
+if (gradType == "uniform")
 {
-	porosity[porousCells[i]] = eps.value();
-    if (eps.value() == 1.0)
+    forAll(porousCells,i)
     {
-        poreIdx[porousCells[i]] = 0.0;// do nothing poreIdx should be zero everywhere if porosity is 1 everywhere
-    } else
-    {
-        poreIdx[porousCells[i]] = 1.0;
-    }
+    	porosity[porousCells[i]] = eps.value();
+        if (eps.value() == 1.0)
+        {
+            poreIdx[porousCells[i]] = 0.0;// do nothing poreIdx should be zero everywhere if porosity is 1 everywhere
+        } else
+        {
+            poreIdx[porousCells[i]] = 1.0;
+        }
     
-    if (tau.value() == 0.0)
+        if (tau.value() == 0.0)
+        {
+            tortuosity[porousCells[i]] = tauBrugg;
+        } else
+        {
+            tortuosity[porousCells[i]] = tau.value();
+        }
+
+        if (kappa.value() == 0.0)
+        {
+            permeability[porousCells[i]] = perm;
+        } else
+        {
+            permeability[porousCells[i]] = kappa.value();
+        }
+    
+        if (eps.value() == 1.0)
+        {
+            forchheimerCoeff[porousCells[i]] = 1.0;// do nothing poreIdx should be zero everywhere if porosity is 1 everywhere
+        } else
+        {
+            forchheimerCoeff[porousCells[i]] = beta.value();
+        }
+
+        if (eps.value() == 1.0)
+        {
+            Feff[porousCells[i]] = 1.0;
+        } else
+        {
+            Feff[porousCells[i]] = porosity[porousCells[i]]/tortuosity[porousCells[i]];
+        }
+    
+    }
+}
+else if (gradType == "linear")
+{
+    const scalar epsCanal    = microstructureProperties.get<scalar>("epsCanal");
+    const scalar epsMembrana = microstructureProperties.get<scalar>("epsMembrana");
+    const scalar xCanal      = microstructureProperties.get<scalar>("xCanal");
+    const scalar xMembrana   = microstructureProperties.get<scalar>("xMembrana");
+    const scalar nExp        = microstructureProperties.lookupOrDefault<scalar>("nExp", 1.0);
+
+    if (xMembrana <= xCanal)
     {
-        tortuosity[porousCells[i]] = tauBrugg;
-    } else
+        FatalErrorInFunction << "xMembrana debe ser mayor que xCanal" << exit(FatalError);
+    }
+    if (epsCanal <= 0.0 || epsCanal >= 1.0 || epsMembrana <= 0.0 || epsMembrana >= 1.0)
     {
-        tortuosity[porousCells[i]] = tau.value();
+        FatalErrorInFunction << "epsCanal y epsMembrana deben estar en (0,1)" << exit(FatalError);
     }
 
-    if (kappa.value() == 0.0)
+    scalar xMinCell =  GREAT;
+    scalar xMaxCell = -GREAT;
+    scalar epsMinCell =  GREAT;
+    scalar epsMaxCell = -GREAT;
+
+    forAll(porousCells, i)
     {
-        permeability[porousCells[i]] = perm;
-    } else
-    {
-        permeability[porousCells[i]] = kappa.value();
-    }
-    
-    if (eps.value() == 1.0)
-    {
-        forchheimerCoeff[porousCells[i]] = 1.0;// do nothing poreIdx should be zero everywhere if porosity is 1 everywhere
-    } else
-    {
-        forchheimerCoeff[porousCells[i]] = beta.value();
+        const label celli = porousCells[i];
+        const scalar xc = mesh.C()[celli].x();
+
+        // coordenada normalizada s: 0 en el canal, 1 en la membrana
+        const scalar s = Foam::max(0.0, Foam::min(1.0, (xc - xCanal)/(xMembrana - xCanal)));
+        const scalar epsL = epsCanal + (epsMembrana - epsCanal)*Foam::pow(s, nExp);
+
+        porosity[celli]  = epsL;
+        poreIdx[celli]   = 1.0;
+        forchheimerCoeff[celli] = beta.value();
+
+        const scalar tauL = (tau.value() == 0.0) ? 1.0/Foam::sqrt(epsL) : tau.value();
+        tortuosity[celli] = tauL;
+        Feff[celli]       = epsL/tauL;
+
+        permeability[celli] = (kappa.value() == 0.0)
+            ? Foam::pow(df.value(), 2.0)*Foam::pow(epsL, 3.0)
+              /(16.0*kCK.value()*Foam::pow(1.0 - epsL, 2.0))
+            : kappa.value();
+
+        xMinCell   = Foam::min(xMinCell, xc);
+        xMaxCell   = Foam::max(xMaxCell, xc);
+        epsMinCell = Foam::min(epsMinCell, epsL);
+        epsMaxCell = Foam::max(epsMaxCell, epsL);
     }
 
-    if (eps.value() == 1.0)
+    reduce(xMinCell,   minOp<scalar>());
+    reduce(xMaxCell,   maxOp<scalar>());
+    reduce(epsMinCell, minOp<scalar>());
+    reduce(epsMaxCell, maxOp<scalar>());
+
+    Info<< "Gradiente de porosidad eps(x): epsCanal = " << epsCanal
+        << ", epsMembrana = " << epsMembrana << ", nExp = " << nExp << nl
+        << "  zona porosa: x en [" << xMinCell << ", " << xMaxCell << "] m (centros de celda)"
+        << ", dict: [" << xCanal << ", " << xMembrana << "] m" << nl
+        << "  eps en celdas: min = " << epsMinCell << ", max = " << epsMaxCell << nl << endl;
+
+    // la zona porosa (topoSetDict) debe coincidir con xCanal..xMembrana
+    if (xMinCell < xCanal - SMALL || xMaxCell > xMembrana + SMALL)
     {
-        Feff[porousCells[i]] = 1.0;
-    } else
-    {
-        Feff[porousCells[i]] = porosity[porousCells[i]]/tortuosity[porousCells[i]];
+        FatalErrorInFunction
+            << "Hay celdas porosas fuera de [xCanal, xMembrana]. Revisa topoSetDict y microstructureProperties."
+            << exit(FatalError);
     }
-    
+}
+else
+{
+    FatalErrorInFunction
+        << "gradType desconocido: " << gradType << ". Usa uniform o linear." << exit(FatalError);
 }
 
 // Interpolating porosity to get values at cell faces

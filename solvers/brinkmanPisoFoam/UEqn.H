@@ -14,10 +14,11 @@ fvVectorMatrix UEqn
   //+ MRF.DDt(U)
   + (1.0/porosity)*turbulence->divDevReff(U)
   // Darcy term
-  + poreIdx * turbulence->nu() * (1.0/permeability) * U
+  // (semi-implicito: fvm::Sp en vez de fuente explicita, para estabilidad con K pequeno)
+  + fvm::Sp(poreIdx * turbulence->nu() / permeability, U)
   // + poreIdx * kinematicViscosity *(1.0/permeability) * U
   // Forchheimer term
-  + poreIdx * forchheimerCoeff * mag(U) * U
+  + fvm::Sp(poreIdx * forchheimerCoeff * mag(U), U)
  ==
     fvOptions(U)
 );
