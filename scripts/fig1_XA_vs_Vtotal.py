@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# figuras.py - Fig. 1: X_A vs V_total desde electro_resultados.csv
-# Uso: python3 figuras.py [csv] [espesor_mm] [U]
+# fig1_XA_vs_Vtotal.py - Fig. 1: X_A vs V_total desde electro_resultados.csv
+# Uso: python3 fig1_XA_vs_Vtotal.py [csv] [espesor_mm] [U]
 import csv, os, sys
 import matplotlib
 matplotlib.use('Agg')

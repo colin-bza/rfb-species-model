@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# figuras3.py - Fig. 3: desglose de V_total (activacion, ion, electron)
-# Uso: python3 figuras3.py [csv] [espesor_mm] [U] [carpeta_salida]
+# fig3_desglose_Vtotal.py - Fig. 3: desglose de V_total (activacion, ion, electron)
+# Uso: python3 fig3_desglose_Vtotal.py [csv] [espesor_mm] [U] [carpeta_salida]
 import csv, os, sys
 import matplotlib
 matplotlib.use('Agg')

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# figuras4.py - Fig. 4: caso base (eps 0.94, 3.22 mm, U 0.25) vs gradientes con la misma porosidad media
-# Uso: python3 figuras4.py [csv] [carpeta_salida]
+# fig4_base_vs_nuevo.py - Fig. 4: caso base (eps 0.94, 3.22 mm, U 0.25) vs gradientes con la misma porosidad media
+# Uso: python3 fig4_base_vs_nuevo.py [csv] [carpeta_salida]
 import csv, os, re, sys
 import matplotlib
 matplotlib.use('Agg')

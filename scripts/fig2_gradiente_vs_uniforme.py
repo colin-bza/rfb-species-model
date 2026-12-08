@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# figuras2.py - Fig. 2: gradiente vs uniforme de igual porosidad media
-# Uso: python3 figuras2.py [csv] [espesor_mm] [U] [carpeta_salida]
+# fig2_gradiente_vs_uniforme.py - Fig. 2: gradiente vs uniforme de igual porosidad media
+# Uso: python3 fig2_gradiente_vs_uniforme.py [csv] [espesor_mm] [U] [carpeta_salida]
 import csv, os, sys
 import matplotlib
 matplotlib.use('Agg')

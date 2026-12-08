@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-# figuras6.py - Fig. 6: X_A por flujos vs X_A por reaccion y V_total; caso base vs gradientes (3.22 mm, eps 0.94, U 0.25)
-# Uso: python3 figuras6.py [electro_csv] [balance_txt] [carpeta_salida]
+# fig6_metricas_XA.py - Fig. 6: X_A por flujos vs X_A por reaccion y V_total; caso base vs gradientes (3.22 mm, eps 0.94, U 0.25)
+# Uso: python3 fig6_metricas_XA.py [electro_csv] [balance_txt] [carpeta_salida]
 import csv, os, re, sys
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 home = os.path.expanduser('~/rfb-openfoam')
 src = sys.argv[1] if len(sys.argv) > 1 else home + '/cases/electro_resultados.csv'
-bal = sys.argv[2] if len(sys.argv) > 2 else home + '/resultados/balance_noche8.txt'
+bal = sys.argv[2] if len(sys.argv) > 2 else home + '/resultados/balance_masa_3.22mm.txt'
 out = sys.argv[3] if len(sys.argv) > 3 else home + '/figuras'
 os.makedirs(out, exist_ok=True)
 B = 'e3.22_m0.94_t_'

@@ -1,13 +1,18 @@
 #!/bin/bash
-# estudio.sh v5 - estudio parametrico del perfil de porosidad e(x) (v3 + ESP con etiqueta e<ESP>_, nx=40*ESP, fase espesor)
-# Uso:  ./estudio.sh perfiles | mallas | caudal | valida | espesor | dp | resumen
+# estudio_perfiles_porosidad.sh v5 (nombres anteriores: estudio.sh y su copia estudio7.sh) - estudio parametrico del perfil de porosidad e(x) (v3 + ESP con etiqueta e<ESP>_, nx=40*ESP, fase espesor)
+# Uso:  ./estudio_perfiles_porosidad.sh perfiles | mallas | caudal | valida | espesor | dp | resumen
 #   perfiles: barre (eps_canal, nExp) con porosidad MEDIA fija; elige el de mayor X_A
 #   mallas  : repite uniforme y mejor perfil con mallas mas finas
 #   caudal  : repite uniforme, mejor e intermedio con varios caudales (TEND crece al bajar U)
 #   valida  : repite el mejor perfil a otro caudal con dt de etapa 2 mas chico
 #   dp      : rellena la caida de presion (NA) del CSV (solo sin simulaciones corriendo)
-#   espesor : a ESP dado, corre uniforme, mejor-por-X_A(1 mm) y sentido Gao (ej.: ESP=5 TEND=80 WI1=0.1 ./estudio.sh espesor)
-# Variables editables (ej.:  MEDIA=0.75 ./estudio.sh perfiles)
+#   espesor : a ESP dado, corre uniforme, mejor-por-X_A(1 mm) y sentido Gao (ej.: ESP=5 TEND=80 WI1=0.1 ./estudio_perfiles_porosidad.sh espesor)
+# Historial: v3 -> v5 agrego ESP (espesor; etiqueta e<ESP>_ en los nombres de caso y nx = NXMM*ESP) y la fase "espesor". En la version actual se
+#   agregaron MEJOR_N / GAO_N (exponente n del perfil en la fase espesor) y la fase "extra" (casos arbitrarios: verificaciones de malla y de dt).
+# Cada caso = etapa 1 (brinkmanPisoFoam, flujo hasta t=0.1 s con dt adaptativo) + etapa 2 (soloSpeciesFoam, especies con flujo congelado hasta TEND con dt=DT2).
+# Resultado de cada caso: una fila en estudio_resultados.csv con X_A(TEND) = 1 - fluxOut/fluxIn, X_A(TEND-10 s), cambio % y caida de presion.
+# Requiere makeStudy.sh en la misma carpeta (crea el caso a partir de la plantilla); MOCK=1 simula sin OpenFOAM (pruebas); DRY=1 solo lista.
+# Variables editables (ej.:  MEDIA=0.75 ./estudio_perfiles_porosidad.sh perfiles)
 cd "$(dirname "$0")" || exit 1
 MEDIA=${MEDIA:-0.65}       # porosidad media fija entre perfiles
 EPS_MIN=${EPS_MIN:-0.50}   # limites de porosidad del fieltro de carbono (dato del usuario)
@@ -37,8 +42,10 @@ PERF=${PERF:-"uni mejor gao"}   # perfiles de la fase espesor
 [ -f $CSV ] || echo "caso,fase,epsC,epsM,n,esp_mm,nx,fz,U,XA_final,XA_10s_antes,cambio_pct,dP_Pa" > $CSV
 say(){ echo "[$(date +%H:%M:%S)] $*"; }
 
+# epsm epsC n -> eps en la membrana que mantiene fija la porosidad MEDIA: media = epsC + (epsM-epsC)/(n+1)  =>  epsM = epsC - (epsC-media)(n+1)
 epsm(){ awk -v c="$1" -v n="$2" -v m="$MEDIA" 'BEGIN{printf "%.4f", c-(c-m)*(n+1)}'; }
 dentro(){ awk -v x="$1" -v lo="$EPS_MIN" -v hi="$EPS_MAX" 'BEGIN{exit !(x>=lo && x<=hi)}'; }
+# xa_at ARCHIVO t -> X_A = 1 - sum(fluxOut)/sum(fluxIn) en el tiempo t (suma las filas de todos los procesadores; columnas 3 y 4 de XA_vs_time.dat)
 xa_at(){ awk -v t="$2" 'BEGIN{k=sprintf("%.4f",t)} {kk=sprintf("%.4f",$1); if(kk==k){fi+=$3; fo+=$4}} END{if(fi>0) printf "%.6f", 1-fo/fi}' "$1"; }
 
 RHO=${RHO:-1350}   # kg/m3 (constant/transportProperties: mu 0.0036 Pa s, rho 1350); p del solver es cinematica
@@ -63,6 +70,7 @@ dpfill(){ # rellena dP_Pa = NA en el CSV (no usar con simulaciones corriendo)
   done < <(tail -n +2 $CSV)
   mv $tmp $CSV; say "dP_Pa rellenado"; }
 
+# crear: llama a makeStudy.sh (plantilla + perfil), fija nExp en constant/microstructureProperties y, si fz=2, duplica celdas en y, z y canal editando blockMeshDict
 crear(){ # caso gradType epsC epsM nx U nExp factor
   local c=$1 g=$2 ec=$3 em=$4 nx=$5 U=$6 n=$7 fz=${8:-1}
   [ -d "$c" ] && return 0
@@ -77,6 +85,7 @@ crear(){ # caso gradType epsC epsM nx U nExp factor
   fi
 }
 
+# correr: etapa 1 (setcd 0.1 s, dt adaptativo con maxCo 0.25) y etapa 2 (setcd TEND s, dt fijo DT2); setcd edita system/controlDict con sed
 correr(){ # caso
   local c=$1
   if [ -n "$MOCK" ]; then
@@ -101,6 +110,7 @@ correr(){ # caso
 }
 
 hecho(){ grep -q "^$1," $CSV; }
+# registrar: agrega la fila del caso al CSV (X_A en TEND y en TEND-10 s, cambio relativo como criterio de convergencia, dP)
 registrar(){ # caso fase epsC epsM n nx fz U
   local c=$1 f=$2 ec=$3 em=$4 n=$5 nx=$6 fz=$7 U=$8
   local a b ch
@@ -119,6 +129,7 @@ ejecutar(){ # caso fase gradType epsC epsM n nx fz U
   correr "$c" || { local fd="FALLO_${c}_$(date +%H%M%S)"; say "FALLO correr $c (carpeta movida a $fd)"; mv "$c" "$fd"; return 1; }
   registrar "$c" "$f" "$ec" "$em" "$n" "$nx" "$fz" "$U"
 }
+# FILTRO: perfiles de la fase 'perfiles' convergidos (cambio <= TOL %), dentro de [EPS_MIN, EPS_MAX] y con la porosidad media pedida (tolerancia 0.005)
 FILTRO='NR>1 && $2=="perfiles" && $3!=$4 && $12!="NA" && $12+0<=tol+0 && $3+0>=lo+0 && $3+0<=hi+0 && $4+0>=lo+0 && $4+0<=hi+0 && ($3+($4-$3)/($5+1)-me)^2<0.000025'
 mejor(){ # imprime "caso epsC epsM n" del mayor X_A entre perfiles convergidos, dentro de limites y de la MEDIA actual
   awk -F, -v tol="$TOL" -v lo="$EPS_MIN" -v hi="$EPS_MAX" -v me="$MEDIA" "$FILTRO"' && $10+0>m {m=$10+0; l=$1" "$3" "$4" "$5} END{print l}' $CSV

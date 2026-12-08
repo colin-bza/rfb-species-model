@@ -1,6 +1,10 @@
-# balance_masa.py - verificacion del balance de masa de la especie A (pvpython, dentro del caso)
+# balance_masa_especie_A.py (nombre anterior: balance_masa.py) - verificacion del balance de masa de la especie A (pvpython, dentro del caso)
 # Balance (rho constante): |fluxIn| - |fluxOut| = Int[(4/df)(1-eps) k'' A] dV + d/dt Int[eps A] dV
-# Uso: cd <caso> && touch caso.foam && pvpython ~/balance_masa.py
+# Entradas : caso descompuesto (caso.foam) y XA_vs_time.dat (flujos fluxIn/fluxOut por procesador, columnas 3 y 4).
+# Nota     : XA_vs_time.dat trae filas por procesador (el de entrada solo tiene fluxIn, el de salida solo fluxOut); por eso se busca
+#             por separado la fila de fluxIn y la de fluxOut mas cercanas a t1.
+# Salida   : fluxIn, fluxOut, reaccion, acumulacion, residuo (relativo a fluxIn) y X_A por flujos y por reaccion+acumulacion.
+# Uso: cd <caso> && touch caso.foam && pvpython <repo>/scripts/balance_masa_especie_A.py
 import sys
 from paraview.simple import *
 from paraview import servermanager

@@ -1,3 +1,9 @@
+# extraer_perfil_xz.py   (nombre anterior: perfil_xz.py)
+# Que hace : con pvpython, lee el caso descompuesto (caso.foam) en el ULTIMO tiempo y toma 8 lineas en x (a y fija, centradas en 8 posiciones z)
+#            con 200 puntos; promedia en z los campos A, B, Feff, porosity, permeability, tortuosity y U_z, y guarda ademas el minimo y maximo de A en z.
+# Uso      : cd <caso> && touch caso.foam && pvpython extraer_perfil_xz.py [y_m]   (y por defecto = centro del dominio)
+# Salida   : perfil_xz.csv con columnas x_m,A,B,Feff,porosity,permeability,tortuosity,U:2,A_min_z,A_max_z (201 filas).
+# Cambios  : solo el nombre del archivo.
 import csv, sys
 from paraview.simple import *
 r = OpenFOAMReader(FileName='caso.foam')

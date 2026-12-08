@@ -1,6 +1,19 @@
 #!/usr/bin/env python3
-# modelo_electro.py - postproceso electroquimico 1D sobre perfil_xz.csv
-# Uso: cd ~/rfb-openfoam/cases && python3 ~/modelo_electro.py 'e4_*'
+# modelo_electroquimico_1d.py   (nombre anterior: modelo_electro.py)
+# Que hace : postproceso electroquimico 1D DESACOPLADO del CFD (no retroalimenta al flujo ni a las especies). Para cada caso con perfil_xz.csv:
+#   1) c_A = rho*Y_A/M, c_B = rho*Y_B/M (M = 0.06694 kg/mol), con piso CB_MIN para c_B; solo se usa la zona porosa (margen DM junto a las interfaces).
+#   2) densidad volumetrica de corriente j_v = F * a(eps) * k'' * c_A, con a(eps) = 4(1-eps)/d_f (fibras cilindricas) y k'' = 1e-7 m/s (valor del CFD).
+#   3) corriente ionica i_l(x) y electronica i_s(x) por integrales acumuladas de j_v (i_l + i_s = I); colector de corriente en el lado del canal (x = X0)
+#      y membrana en el extremo opuesto (SUPUESTO, ver docs/CAMBIOS_CODIGO.md).
+#   4) conductividades efectivas: sigma_ion = eps^1.5 F^2 D_H c_H/(R T); sigma_ele = SIG_S (1-eps)^1.5 (Bruggeman).
+#   5) sobrepotencial de activacion con Butler-Volmer invertido: eta = asinh[(j_v/a)/(2 i0)]/(alpha f), i0 = F k_pos sqrt(c_A c_B).
+#   6) V_total = media ponderada por corriente de (eta_act + caida ionica + caida electronica) [mV]. NO es el voltaje de celda completo.
+# Parametros: k_pos, D_H, c_H, sigma_s (500 S/m) tomados de Gao et al. 2024 (ver parametros_gao2024_electroquimica.md en el proyecto).
+# Variables de entorno (usadas en el analisis de sensibilidad): KPOS [m/s], SIG_S [S/m], CB_MIN [mol/m3], OUT_CSV (nombre del csv de salida).
+# Salida   : electro_resultados.csv. Columnas: caso, esp_mm, U, eps_medio, XA, I_linea [mA/cm2], I_cfd [mA/cm2], eta_act, eta_max, dV_ion, dV_ele, V_total [mV].
+#            I_linea = integral de j_v en el perfil; I_cfd = F*X_A*U*A_entrada*c0/A_cara con c0 = 1000 mol/m3 FIJO (no se lee del caso).
+# Uso      : cd <repo>/cases && python3 ../scripts/modelo_electroquimico_1d.py 'e3.22_m0.94_t_*'     (patron de carpetas; por defecto todas)
+# Requiere : estudio_resultados.csv en el directorio actual (metadatos del caso: U, X_A final, espesor).
 import sys, glob, os, csv
 import numpy as np
 F, R, T = 96485.0, 8.314, 298.15

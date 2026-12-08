@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# figuras5.py - Fig. 5: perfiles eps(x) y c_A(x) en la linea central (promedio en z), caso base vs nuevos
-# Uso: python3 figuras5.py [carpeta_cases] [carpeta_salida]
+# fig5_perfiles.py - Fig. 5: perfiles eps(x) y c_A(x) en la linea central (promedio en z), caso base vs nuevos
+# Uso: python3 fig5_perfiles.py [carpeta_cases] [carpeta_salida]
 import os, sys
 import numpy as np
 import matplotlib
