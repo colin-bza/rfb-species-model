@@ -92,3 +92,6 @@ cases/*
 # Figuras de resultados (se versionan)
 !figuras/
 !figuras/*.png
+
+# datos cuantitativos de resultados (se versionan)
+!resultados/*.csv
