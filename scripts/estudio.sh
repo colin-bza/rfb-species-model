@@ -170,9 +170,17 @@ valida)
 espesor)
   # 3 perfiles fijos a este ESP (media MEDIA): uniforme, mejor por X_A en 1 mm (poroso en canal 0.98 -> 0.50 en membrana, n=0.45) y sentido Gao (denso en canal/colector, poroso en membrana, n=2.2)
   [[ " $PERF " == *" uni "* ]] && ejecutar "${TAG}t_uni" espesor uniform $MEDIA $MEDIA 1.0 $NX0 1 "$U0"
-  [[ " $PERF " == *" mejor "* ]] && ejecutar "${TAG}t_mejor" espesor linear 0.98 $(epsm 0.98 0.45) 0.45 $NX0 1 "$U0"
+  [[ " $PERF " == *" mejor "* ]] && ejecutar "${TAG}t_mejor${MEJOR_N:+_n$MEJOR_N}" espesor linear 0.98 $(epsm 0.98 ${MEJOR_N:-0.45}) ${MEJOR_N:-0.45} $NX0 1 "$U0"
   [[ " $PERF " == *" gao "* ]] && ejecutar "${TAG}t_gao" espesor linear 0.50 $(epsm 0.50 ${GAO_N:-2.2}) ${GAO_N:-2.2} $NX0 1 "$U0"
   resumen ;;
+extra)
+  # casos arbitrarios: EXTRA="caso:fase:gradType:epsC:epsM:n:nx:fz:U[:dt2] ..." (sin resumen al final)
+  DT20=$DT2
+  for s in $EXTRA; do
+    IFS=: read -r c f g ec em n nx fz u d2 <<< "$s"
+    DT2=${d2:-$DT20}
+    ejecutar "$c" "$f" "$g" "$ec" "$em" "$n" "$nx" "$fz" "$u"
+  done; DT2=$DT20 ;;
 dp) dpfill ;;
 resumen) resumen ;;
 *) echo "uso: $0 perfiles|mallas|caudal|valida|espesor|dp|resumen"; exit 1 ;;

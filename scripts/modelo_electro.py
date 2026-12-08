@@ -8,14 +8,14 @@ f = F/(R*T)
 RHO, M = 1350.0, 0.06694   # kg/m3 ; kg/mol (VO2+)
 KPP, ALPHA = 1.0e-7, 0.5   # k'' CFD [m/s]; alpha
 DF = 9e-6                  # diametro de fibra [m]
-KPOS = 6.8e-7              # Gao: k_pos [m/s]
+KPOS = float(os.environ.get('KPOS', 6.8e-7))              # Gao: k_pos [m/s]
 DH, CH = 9.312e-9, 6000.0  # Gao: D_H+, c_H+ positivo
-SIG_S = 500.0              # S/m (Gao)
+SIG_S = float(os.environ.get('SIG_S', 500.0))              # S/m (Gao)
 X0 = 0.8e-3                # interfaz canal/electrodo [m]
 DM = 0.06e-3               # margen junto a interfaces [m]
 FOOT = 0.050*1.8e-3        # area cara electrodo [m2]
 AIN = 0.8e-3*0.8e-3        # area de entrada [m2]
-CB_MIN = 1.0               # piso de c_B [mol/m3]
+CB_MIN = float(os.environ.get('CB_MIN', 1.0))               # piso de c_B [mol/m3]
 patron = sys.argv[1] if len(sys.argv) > 1 else '*'
 meta = {}
 if os.path.exists('estudio_resultados.csv'):
@@ -62,7 +62,7 @@ for d in sorted(glob.glob(patron)):
 hdr = ('caso,esp_mm,U,eps_medio,XA,I_linea,I_cfd,eta_act,eta_max,'
        'dV_ion,dV_ele,V_total')
 fmt = '%s,%.2f,%.3f,%.4f,%.6f,%.1f,%.1f,%.2f,%.2f,%.2f,%.2f,%.2f\n'
-with open('electro_resultados.csv', 'w') as fo:
+with open(os.environ.get('OUT_CSV', 'electro_resultados.csv'), 'w') as fo:
     fo.write(hdr + '\n')
     for q in rows:
         fo.write(fmt % q)

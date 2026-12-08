@@ -1,0 +1,1 @@
+t_fluxIn=80 fluxIn=7.936e-09 t_fluxOut=80 fluxOut=7.89227e-09 X_A=0.005510

@@ -1,0 +1,48 @@
+== e3.22_m0.94_dt5e-3_uni
+t1 = 70.1, t0 = 60.1, fila de flujos t = 70.1
+residuo = 1.195e-11  error relativo = 0.151 % de fluxIn
+X_A = 0.006230 ; X_A (reaccion+acum.) = 0.004724
+== e3.22_m0.94_f2_uni
+t1 = 70.1, t0 = 60.1, fila de flujos t = 70.1
+residuo = 5.685e-12  error relativo = 0.072 % de fluxIn
+X_A = 0.005442 ; X_A (reaccion+acum.) = 0.004726
+== e3.22_m0.94_nx258_mejor_n11
+t1 = 70.1, t0 = 60.1, fila de flujos t = 70.1
+residuo = 1.458e-11  error relativo = 0.184 % de fluxIn
+X_A = 0.006507 ; X_A (reaccion+acum.) = 0.004669
+== e3.22_m0.94_nx258_uni
+t1 = 70.1, t0 = 60.1, fila de flujos t = 70.1
+residuo = 1.131e-11  error relativo = 0.142 % de fluxIn
+X_A = 0.006149 ; X_A (reaccion+acum.) = 0.004724
+== e3.22_m0.94_t_gao
+t1 = 70.1, t0 = 60.1, fila de flujos t = 70.1
+residuo = 4.419e-12  error relativo = 0.056 % de fluxIn
+X_A = 0.005297 ; X_A (reaccion+acum.) = 0.004741
+== e3.22_m0.94_t_mejor
+t1 = 70.1, t0 = 60.1, fila de flujos t = 70.1
+residuo = 1.427e-11  error relativo = 0.180 % de fluxIn
+X_A = 0.006506 ; X_A (reaccion+acum.) = 0.004708
+== e3.22_m0.94_t_mejor_n1
+t1 = 70.1, t0 = 60.1, fila de flujos t = 70.1
+residuo = 1.483e-11  error relativo = 0.187 % de fluxIn
+X_A = 0.006561 ; X_A (reaccion+acum.) = 0.004692
+== e3.22_m0.94_t_mejor_n11
+t1 = 70.1, t0 = 60.1, fila de flujos t = 70.1
+residuo = 1.543e-11  error relativo = 0.194 % de fluxIn
+X_A = 0.006613 ; X_A (reaccion+acum.) = 0.004668
+== e3.22_m0.94_t_mejor_n2
+t1 = 70.1, t0 = 60.1, fila de flujos t = 70.1
+residuo = 1.509e-11  error relativo = 0.190 % de fluxIn
+X_A = 0.006579 ; X_A (reaccion+acum.) = 0.004677
+== e3.22_m0.94_t_mejor_n5
+t1 = 70.1, t0 = 60.1, fila de flujos t = 70.1
+residuo = 1.530e-11  error relativo = 0.193 % de fluxIn
+X_A = 0.006594 ; X_A (reaccion+acum.) = 0.004667
+== e3.22_m0.94_t_mejor_n8
+t1 = 70.1, t0 = 60.1, fila de flujos t = 70.1
+residuo = 1.538e-11  error relativo = 0.194 % de fluxIn
+X_A = 0.006605 ; X_A (reaccion+acum.) = 0.004667
+== e3.22_m0.94_t_uni
+t1 = 70.1, t0 = 60.1, fila de flujos t = 70.1
+residuo = 1.191e-11  error relativo = 0.150 % de fluxIn
+X_A = 0.006225 ; X_A (reaccion+acum.) = 0.004724
