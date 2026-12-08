@@ -6,7 +6,7 @@
 #              Variables fijas: TEND=80 s, WI1=0.1, ESP=3.22 mm, MEDIA=0.94. Despues: resumen, perfiles c(x) y modelo electroquimico.
 # Uso        : copiar a cases/ con scripts/instalar_en_cases.sh y lanzar DESDE cases/:  nohup ./campana_caso_base_vs_gradientes_3.22mm.sh > campana.out 2>&1 &
 #              DRY=1 solo lista los casos (no simula). Los casos ya presentes en estudio_resultados.csv se omiten.
-# Requiere   : estudio_perfiles_porosidad.sh y makeStudy.sh en cases/; OpenFOAM con brinkmanPisoFoam y soloSpeciesFoam compilados (solvers/).
+# Requiere   : estudio_perfiles_porosidad.sh y crear_caso_estudio.sh en cases/; OpenFOAM con brinkmanPisoFoam y soloSpeciesFoam compilados (solvers/).
 # Salidas    : filas nuevas en cases/estudio_resultados.csv; registro campana_caso_base_vs_gradientes_3.22mm_MMDD_HHMM.log y electro_campana_caso_base_vs_gradientes_3.22mm.txt
 # Funciones : f() escribe con hora en pantalla y en el log; espacio() detiene la cola si quedan menos de MINGB GB libres (15 por defecto);
 #             rotos() mueve a PARCIAL_* los casos con controlDict vacio (corte de energia a mitad de escritura).

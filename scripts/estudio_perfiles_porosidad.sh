@@ -11,7 +11,7 @@
 #   agregaron MEJOR_N / GAO_N (exponente n del perfil en la fase espesor) y la fase "extra" (casos arbitrarios: verificaciones de malla y de dt).
 # Cada caso = etapa 1 (brinkmanPisoFoam, flujo hasta t=0.1 s con dt adaptativo) + etapa 2 (soloSpeciesFoam, especies con flujo congelado hasta TEND con dt=DT2).
 # Resultado de cada caso: una fila en estudio_resultados.csv con X_A(TEND) = 1 - fluxOut/fluxIn, X_A(TEND-10 s), cambio % y caida de presion.
-# Requiere makeStudy.sh en la misma carpeta (crea el caso a partir de la plantilla); MOCK=1 simula sin OpenFOAM (pruebas); DRY=1 solo lista.
+# Requiere crear_caso_estudio.sh (ex makeStudy.sh) en la misma carpeta (crea el caso a partir de la plantilla); MOCK=1 simula sin OpenFOAM (pruebas); DRY=1 solo lista.
 # Variables editables (ej.:  MEDIA=0.75 ./estudio_perfiles_porosidad.sh perfiles)
 cd "$(dirname "$0")" || exit 1
 MEDIA=${MEDIA:-0.65}       # porosidad media fija entre perfiles
@@ -70,12 +70,12 @@ dpfill(){ # rellena dP_Pa = NA en el CSV (no usar con simulaciones corriendo)
   done < <(tail -n +2 $CSV)
   mv $tmp $CSV; say "dP_Pa rellenado"; }
 
-# crear: llama a makeStudy.sh (plantilla + perfil), fija nExp en constant/microstructureProperties y, si fz=2, duplica celdas en y, z y canal editando blockMeshDict
+# crear: llama a crear_caso_estudio.sh (plantilla + perfil), fija nExp en constant/microstructureProperties y, si fz=2, duplica celdas en y, z y canal editando blockMeshDict
 crear(){ # caso gradType epsC epsM nx U nExp factor
   local c=$1 g=$2 ec=$3 em=$4 nx=$5 U=$6 n=$7 fz=${8:-1}
   [ -d "$c" ] && return 0
   if [ -n "$MOCK" ]; then mkdir -p "$c"; return 0; fi
-  ./makeStudy.sh "$c" "$g" "$ec" "$em" "$ESP" "$nx" "$U" "$MEDIA" > /dev/null || return 1
+  ./crear_caso_estudio.sh "$c" "$g" "$ec" "$em" "$ESP" "$nx" "$U" "$MEDIA" > /dev/null || return 1
   sed -i -E "s/^nExp\s+[^;]*;/nExp        $n;/" "$c/constant/microstructureProperties"
   if [ "$fz" != "1" ]; then   # refinamiento global x2 en y,z y canal (solo factor 2 implementado)
     local B="$c/system/blockMeshDict"

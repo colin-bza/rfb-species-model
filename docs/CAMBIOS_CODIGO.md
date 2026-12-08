@@ -20,6 +20,7 @@ fue idéntica (105 líneas distintas, mismos casos y mismos mensajes). Las figur
 | `noche6.sh` | `campana_perfil_gao_media070_075.sh` | Perfil sentido Gao, medias 0.70 y 0.75 |
 | `noche7.sh` | `campana_caso_base_vs_gradientes_3.22mm.sh` | Caso base (ε = 0.94, 3.22 mm) y 3 gradientes de igual media |
 | `noche8.sh` | `campana_verificacion_compromiso_3.22mm.sh` | Malla, dt, curva de compromiso en n, sensibilidad electroquímica, balance de masa |
+| `makeStudy.sh` (solo existía en `cases/`, no versionado) | `crear_caso_estudio.sh` | Crea un caso desde la plantilla `cases/GradCase` y edita con `sed` el perfil, la posición de la membrana, la malla en x y el caudal |
 | `extraer_todos.sh` | `extraer_perfiles_todos_los_casos.sh` | Genera `perfil_xz.csv` de cada caso |
 | `perfil_xz.py` | `extraer_perfil_xz.py` | (pvpython) promedio en z de los campos a lo largo de x |
 | `modelo_electro.py` | `modelo_electroquimico_1d.py` | Postproceso electroquímico 1D desacoplado |
@@ -36,7 +37,7 @@ llaman a `$RFB/scripts/…`, con `RFB` = raíz del repositorio (por defecto `~/r
 
 1. `scripts/instalar_en_cases.sh` copia el motor y las campañas a `cases/` (esa carpeta está en `.gitignore`, salvo `BaseCase`).
 2. Desde `cases/`: `nohup ./campana_<nombre>.sh > campana.out 2>&1 &`. Cada campaña llama al motor con variables (`ESP`, `MEDIA`, `PERF`, `TEND`, …).
-3. El motor, por caso: `makeStudy.sh` crea la carpeta → etapa 1 (`brinkmanPisoFoam`, flujo hasta t = 0.1 s) → etapa 2 (`soloSpeciesFoam`, especies con flujo congelado hasta `TEND`) → fila en `estudio_resultados.csv`.
+3. El motor, por caso: `crear_caso_estudio.sh` crea la carpeta (copia `cases/GradCase/{0,constant,system}`) → etapa 1 (`brinkmanPisoFoam`, flujo hasta t = 0.1 s) → etapa 2 (`soloSpeciesFoam`, especies con flujo congelado hasta `TEND`) → fila en `estudio_resultados.csv`.
 4. `extraer_perfiles_todos_los_casos.sh` → `perfil_xz.csv` por caso → `modelo_electroquimico_1d.py` → `electro_resultados.csv`.
 5. `balance_masa_especie_A.py` (dentro de cada caso) verifica el balance de A. `fig1…fig6` leen `resultados/`.
 
@@ -63,10 +64,21 @@ El bloque `gradType` está en `brinkmanPisoFoam` y en `soloSpeciesFoam` (el arch
 - Validaciones con `FatalError`: `xMembrana > xCanal`; ε entre 0 y 1 (excluidos); sin celdas porosas fuera de `[xCanal, xMembrana]`; `gradType` desconocido.
 - Se imprime en el log el rango de x y de ε de las celdas (con `reduce` para casos en paralelo).
 
-*Pendiente de completar:* diferencias de `YEqn.H`, `UEqn.H` y `createFields.H` respecto al original (en particular la modificación con `fvm::Sp`), que requieren `git diff` contra el historial del original.
+### Otros cambios en solvers (commit 609fff7, comparado con el commit inicial 25cd2f7 del repositorio)
+`git diff 25cd2f7 609fff7 --stat -- solvers` lista solo 5 archivos modificados: `Make/files` y `createPorousMedia.H` de `brinkmanPisoFoam` y de `soloSpeciesFoam`, y `brinkmanPisoFoam/UEqn.H`.
+
+- **`brinkmanPisoFoam/UEqn.H`: términos de Darcy y Forchheimer semi-implícitos.**
+  Antes eran fuentes explícitas: `poreIdx * nu * (1/permeability) * U` y `poreIdx * forchheimerCoeff * mag(U) * U`.
+  Ahora son `fvm::Sp(poreIdx * nu / permeability, U)` y `fvm::Sp(poreIdx * forchheimerCoeff * mag(U), U)`:
+  el coeficiente entra en la diagonal de la matriz en vez de evaluarse con la velocidad anterior. El comentario del código dice que es "para estabilidad con K pequeño".
+  *No existe una comparación medida de estabilidad antes/después* (no se corrió el solver original): el motivo es el declarado en el código, no un resultado verificado.
+- **`Make/files` (ambos solvers):** `EXE = $(FOAM_APPBIN)/…` pasa a `$(FOAM_USER_APPBIN)/…` (el ejecutable se instala en el directorio de binarios del usuario).
+- **`createPorousMedia.H` (ambos, mismo cambio):** 143 líneas modificadas; incluye el bloque `gradType` descrito arriba y la reestructuración de la asignación por celdas en dos ramas (`uniform` conserva el comportamiento original).
+- **No modificados** respecto al commit inicial: `YEqn.H`, `pEqn.H`, `createFields.H`, `soloSpeciesFoam/UEqn.H` y los `.C`. Es decir, la ecuación de especies (acumulación con ε, difusión con factor de ε^1.5, reacción superficial)
+  y el `functionObject` que calcula X_A **no son cambios de este estudio**. Que el commit inicial coincida con `mrlucx/rfb-species-model` no se pudo comprobar desde la sesión de IA (no se pudo comparar contra el repositorio original); *conviene confirmarlo con `git diff` local*.
 
 ### `.gitignore`
-`cases/*` excepto `BaseCase/`; `*.orig`; se versionan `figuras/*.png` y `resultados/*.csv` (excepción `!resultados/*.csv` después de la regla `*.csv`).
+`cases/*` excepto `BaseCase/` y la plantilla `cases/GradCase/` (solo `0`, `constant`, `system` y `Allrun_grad`, sin resultados); `*.orig`; se versionan `figuras/*.png` y `resultados/*.csv` (excepción `!resultados/*.csv` después de la regla `*.csv`).
 
 ## 4. Supuestos y límites del código conocidos (para declarar en el informe)
 
@@ -76,7 +88,7 @@ El bloque `gradType` está en `brinkmanPisoFoam` y en `soloSpeciesFoam` (el arch
 - **`I_cfd`** usa una concentración de referencia fija `c0 = 1000 mol/m³` escrita en el script.
 - **Dos definiciones de X_A.** El motor calcula X_A = 1 − fluxOut/fluxIn (por flujos). `balance_masa_especie_A.py` calcula además X_A por reacción + acumulación.
   A ε = 0.94 ambas difieren (ver `resultados/balance_masa_3.22mm.txt`); la elección de la métrica para las conclusiones debe justificarse.
-- **`makeStudy.sh` y la plantilla de caso** que usa el motor están en `cases/` (ignorado por git) y *no están versionados*: *pendiente* de incorporar al repositorio para que el flujo sea reproducible.
+- **Plantilla `GradCase` y `crear_caso_estudio.sh`:** los patrones de `sed` asumen una plantilla de 1 mm (caja topoSet en x = 0.0018 m, bloque de malla con x = 1.8 mm y 40 celdas, `U = (0 0 0.25)`). Si no coinciden, `sed` no sustituye ni avisa.
 - **Versión de OpenFOAM:** el README original indica OpenFOAM-v2312; las corridas de este estudio se hicieron con v2512.
 
 ## 5. Errores encontrados y corregidos durante el desarrollo (para la reflexión sobre uso de IA)

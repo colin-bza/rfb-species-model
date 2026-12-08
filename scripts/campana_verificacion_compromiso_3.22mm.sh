@@ -7,7 +7,7 @@
 #              NOSIM=1 salta las simulaciones y solo postprocesa. Copia las tablas a $RFB/resultados/ y llama a scripts/fig1..fig5 (fig6 se genera aparte).
 # Uso        : copiar a cases/ con scripts/instalar_en_cases.sh y lanzar DESDE cases/:  nohup ./campana_verificacion_compromiso_3.22mm.sh > campana.out 2>&1 &
 #              DRY=1 solo lista los casos (no simula). Los casos ya presentes en estudio_resultados.csv se omiten.
-# Requiere   : estudio_perfiles_porosidad.sh y makeStudy.sh en cases/; OpenFOAM con brinkmanPisoFoam y soloSpeciesFoam compilados (solvers/).
+# Requiere   : estudio_perfiles_porosidad.sh y crear_caso_estudio.sh en cases/; OpenFOAM con brinkmanPisoFoam y soloSpeciesFoam compilados (solvers/).
 # Salidas    : filas nuevas en cases/estudio_resultados.csv; registro campana_verificacion_compromiso_3.22mm_MMDD_HHMM.log; tablas balance_masa_3.22mm.txt, base_original_XA.txt, electro_sens_*.csv
 # Funciones : f() escribe con hora en pantalla y en el log; espacio() detiene la cola si quedan menos de MINGB GB libres (15 por defecto);
 #             rotos() mueve a PARCIAL_* los casos con controlDict vacio (corte de energia a mitad de escritura).

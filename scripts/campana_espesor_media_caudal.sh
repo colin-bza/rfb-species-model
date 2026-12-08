@@ -6,7 +6,7 @@
 #              Variables fijas: TEND=80 s (tiempo final de la etapa 2), WI1=0.1 (writeInterval de la etapa 1).
 # Uso        : copiar a cases/ con scripts/instalar_en_cases.sh y lanzar DESDE cases/:  nohup ./campana_espesor_media_caudal.sh > campana.out 2>&1 &
 #              DRY=1 solo lista los casos (no simula). Los casos ya presentes en estudio_resultados.csv se omiten.
-# Requiere   : estudio_perfiles_porosidad.sh y makeStudy.sh en cases/; OpenFOAM con brinkmanPisoFoam y soloSpeciesFoam compilados (solvers/).
+# Requiere   : estudio_perfiles_porosidad.sh y crear_caso_estudio.sh en cases/; OpenFOAM con brinkmanPisoFoam y soloSpeciesFoam compilados (solvers/).
 # Salidas    : filas nuevas en cases/estudio_resultados.csv; registro campana_espesor_media_caudal_MMDD_HHMM.log
 # Funciones : f() escribe con hora en pantalla y en el log; espacio() detiene la cola si quedan menos de MINGB GB libres (15 por defecto).
 # Espera     : sin DRY, la cola espera a que termine el motor (pgrep) y luego sigue sola.

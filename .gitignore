@@ -87,6 +87,13 @@ Backup[ ]of[ ]*.numbers/
 # Casos de simulacion (resultados pesados, se regeneran con scripts/)
 cases/*
 !cases/BaseCase/
+# plantilla de caso que usa scripts/crear_caso_estudio.sh (solo 0, constant, system y Allrun_grad; sin resultados)
+!cases/GradCase/
+cases/GradCase/*
+!cases/GradCase/0
+!cases/GradCase/constant
+!cases/GradCase/system
+!cases/GradCase/Allrun_grad
 *.orig
 
 # Figuras de resultados (se versionan)
