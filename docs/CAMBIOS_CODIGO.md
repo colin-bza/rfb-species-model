@@ -1,43 +1,6 @@
 # Cambios en el código y documentación técnica
 
-## 1. Convención de nombres de scripts (renombre del 2026-12-08)
-
-Los scripts de campañas se llamaban `noche3.sh … noche8.sh` y las figuras `figuras*.py`. Ahora el nombre dice qué hacen.
-Se renombró con `git mv` (se conserva el historial) y se actualizaron todas las referencias cruzadas (nombres de logs, de archivos de salida, rutas y las listas de `pgrep`).
-**La lógica de simulación no cambió.** Verificación: se ejecutaron las 6 campañas antiguas y las 6 nuevas con `DRY=1` (solo listan los casos) y la salida normalizada
-fue idéntica (105 líneas distintas, mismos casos y mismos mensajes). Las figuras 1–4 y 6 se regeneraron desde `resultados/` con los scripts renombrados.
-
-| Nombre anterior | Nombre actual | Función |
-|---|---|---|
-| `estudio.sh` / `estudio7.sh` (copias idénticas) | `estudio_perfiles_porosidad.sh` | Motor: crea casos, corre etapa 1 + etapa 2, registra X_A en `estudio_resultados.csv` |
-| `noche3.sh` | `campana_espesor_media_caudal.sh` | 3/4/5 mm: caudal en 4 mm, porosidades medias 0.50–0.60 |
-| `noche4.sh` | `campana_perfil_gao_media055_060.sh` | Perfil sentido Gao, medias 0.55 y 0.60, 3/4/5 mm (+ validación de dt) |
-| `noche5.sh` | `campana_perfiles_media070_075.sh` | Medias altas 0.70 y 0.75, uniforme + perfil alta→baja |
-| `noche6.sh` | `campana_perfil_gao_media070_075.sh` | Perfil sentido Gao, medias 0.70 y 0.75 |
-| `noche7.sh` | `campana_caso_base_vs_gradientes_3.22mm.sh` | Caso base (ε = 0.94, 3.22 mm) y 3 gradientes de igual media |
-| `noche8.sh` | `campana_verificacion_compromiso_3.22mm.sh` | Malla, dt, curva de compromiso en n, sensibilidad electroquímica, balance de masa |
-| `makeStudy.sh` (solo existía en `cases/`, no versionado) | `crear_caso_estudio.sh` | Crea un caso desde la plantilla `cases/GradCase` y edita con `sed` el perfil, la posición de la membrana, la malla en x y el caudal |
-| `extraer_todos.sh` | `extraer_perfiles_todos_los_casos.sh` | Genera `perfil_xz.csv` de cada caso |
-| `perfil_xz.py` | `extraer_perfil_xz.py` | (pvpython) promedio en z de los campos a lo largo de x |
-| `modelo_electro.py` | `modelo_electroquimico_1d.py` | Postproceso electroquímico 1D desacoplado |
-| `balance_masa.py` | `balance_masa_especie_A.py` | (pvpython) balance de masa de la especie A |
-| `figuras.py` … `figuras6.py` | `fig1_XA_vs_Vtotal.py`, `fig2_gradiente_vs_uniforme.py`, `fig3_desglose_Vtotal.py`, `fig4_base_vs_nuevo.py`, `fig5_perfiles.py`, `fig6_metricas_XA.py` | Figuras 1 a 6 |
-| `resultados/balance_noche8.txt` | `resultados/balance_masa_3.22mm.txt` | Salida del balance (lo lee `fig6`) |
-| *(nuevo)* | `instalar_en_cases.sh` | Copia motor y campañas a `cases/` |
-
-Otros cambios de rutas: los scripts ya no llaman a copias en `~` (`~/modelo_electro.py`, `~/extraer_todos.sh`, `~/balance_masa.py`, `~/perfil_xz.py`);
-llaman a `$RFB/scripts/…`, con `RFB` = raíz del repositorio (por defecto `~/rfb-openfoam`). Las listas de `pgrep` enumeran las campañas anteriores por nombre
-(un patrón genérico `campana_*` haría que cada cola se esperara a sí misma).
-
-## 2. Flujo de trabajo (orden de ejecución)
-
-1. `scripts/instalar_en_cases.sh` copia el motor y las campañas a `cases/` (esa carpeta está en `.gitignore`, salvo `BaseCase`).
-2. Desde `cases/`: `nohup ./campana_<nombre>.sh > campana.out 2>&1 &`. Cada campaña llama al motor con variables (`ESP`, `MEDIA`, `PERF`, `TEND`, …).
-3. El motor, por caso: `crear_caso_estudio.sh` crea la carpeta (copia `cases/GradCase/{0,constant,system}`) → etapa 1 (`brinkmanPisoFoam`, flujo hasta t = 0.1 s) → etapa 2 (`soloSpeciesFoam`, especies con flujo congelado hasta `TEND`) → fila en `estudio_resultados.csv`.
-4. `extraer_perfiles_todos_los_casos.sh` → `perfil_xz.csv` por caso → `modelo_electroquimico_1d.py` → `electro_resultados.csv`.
-5. `balance_masa_especie_A.py` (dentro de cada caso) verifica el balance de A. `fig1…fig6` leen `resultados/`.
-
-## 3. Modificaciones al repositorio original (`mrlucx/rfb-species-model`)
+## 1. Modificaciones al repositorio original (`mrlucx/rfb-species-model`)
 
 ### `cases/BaseCase/Allrun` y `cases/BaseCase/system/decomposeParDict` (commit 1725f5d)
 Adaptación a un PC de 8 procesos; la física del caso no se toca.
