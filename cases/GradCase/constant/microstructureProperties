@@ -1,0 +1,51 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1906                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      microstructureProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Porosity
+eps		    eps [0 0 0 0 0 0 0] 0.94; // SGL group, Germany, Sigracell-46EA
+
+// Tortuosity - estimated from porosity of use value if known
+tau		    tau [0 0 0 0 0 0 0] 0.0; // if not know leave as 0 and formula will be used
+
+// Permeability - can be calculated using Carman-Kozeny correlation or use value if known, typical value carbon paper (2.0e-11 m2)
+kappa		kappa [0 2 0 0 0 0 0] 0.0;// if not know leave as 0 and formula will be used
+
+// Mean fibre diameter, use to calculate permeability if not given. Typical mean fibre diameter, 8 um 
+df          df [0 1 0 0 0 0 0] 9e-6;
+
+// Carman Kozeny coefficient, use to calculate permeability if not given.
+kCK         kCK [0 0 0 0 0 0 0] 4.28;
+
+// Forchheimer parameter, F, is F =2*beta = 2*Ce/sqrt(k), beta: forchheimer coefficient, Ce: Ergun coefficient
+beta        beta [0 -1 0 0 0 0 0] 2e6;
+
+
+// ---------------------------------------------------------------------
+// Gradiente de porosidad a traves del espesor (x, perpendicular a la membrana)
+// gradType uniform -> usa eps (comportamiento original de Ortiz)
+// gradType linear  -> eps(x) = epsCanal + (epsMembrana - epsCanal)*s^nExp
+//                     s = (x - xCanal)/(xMembrana - xCanal), acotado a [0,1]
+// ---------------------------------------------------------------------
+gradType    linear;
+epsCanal    0.4;       // porosidad en la cara del electrodo que toca el canal (x = xCanal)
+epsMembrana 0.9;       // porosidad en la cara que toca la membrana (x = xMembrana)
+xCanal      0.0008;    // [m] inicio del electrodo (fin del canal)
+xMembrana   0.0018;    // [m] fin del electrodo = membrana (espesor = 1 mm)
+nExp        1.0;       // 1 = lineal; >1 cambio rapido hacia la membrana; <1 hacia el canal
+
+// ************************************************************************* //
