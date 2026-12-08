@@ -1,9 +1,5 @@
 # Cambios en el código y documentación técnica
 
-Documento de **documentación del código** (redactado con asistencia de IA, que la rúbrica permite para código y su documentación).
-No contiene resultados ni conclusiones del estudio. Todo lo que se afirma aquí se verificó leyendo el código del repositorio;
-lo que no se pudo verificar está marcado como *pendiente*.
-
 ## 1. Convención de nombres de scripts (renombre del 2026-12-08)
 
 Los scripts de campañas se llamaban `noche3.sh … noche8.sh` y las figuras `figuras*.py`. Ahora el nombre dice qué hacen.
