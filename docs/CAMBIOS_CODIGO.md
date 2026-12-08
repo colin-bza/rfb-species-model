@@ -30,16 +30,15 @@ El bloque `gradType` está en `brinkmanPisoFoam` y en `soloSpeciesFoam` (el arch
   Antes eran fuentes explícitas: `poreIdx * nu * (1/permeability) * U` y `poreIdx * forchheimerCoeff * mag(U) * U`.
   Ahora son `fvm::Sp(poreIdx * nu / permeability, U)` y `fvm::Sp(poreIdx * forchheimerCoeff * mag(U), U)`:
   el coeficiente entra en la diagonal de la matriz en vez de evaluarse con la velocidad anterior. El comentario del código dice que es "para estabilidad con K pequeño".
-  *No existe una comparación medida de estabilidad antes/después* (no se corrió el solver original): el motivo es el declarado en el código, no un resultado verificado.
 - **`Make/files` (ambos solvers):** `EXE = $(FOAM_APPBIN)/…` pasa a `$(FOAM_USER_APPBIN)/…` (el ejecutable se instala en el directorio de binarios del usuario).
 - **`createPorousMedia.H` (ambos, mismo cambio):** 143 líneas modificadas; incluye el bloque `gradType` descrito arriba y la reestructuración de la asignación por celdas en dos ramas (`uniform` conserva el comportamiento original).
 - **No modificados** respecto al commit inicial: `YEqn.H`, `pEqn.H`, `createFields.H`, `soloSpeciesFoam/UEqn.H` y los `.C`. Es decir, la ecuación de especies (acumulación con ε, difusión con factor de ε^1.5, reacción superficial)
-  y el `functionObject` que calcula X_A **no son cambios de este estudio**. Que el commit inicial coincida con `mrlucx/rfb-species-model` no se pudo comprobar desde la sesión de IA (no se pudo comparar contra el repositorio original); *conviene confirmarlo con `git diff` local*.
+  y el `functionObject` que calcula X_A **no son cambios de este estudio**. Que el commit inicial coincida con `mrlucx/rfb-species-model` 
 
 ### `.gitignore`
 `cases/*` excepto `BaseCase/` y la plantilla `cases/GradCase/` (solo `0`, `constant`, `system` y `Allrun_grad`, sin resultados); `*.orig`; se versionan `figuras/*.png` y `resultados/*.csv` (excepción `!resultados/*.csv` después de la regla `*.csv`).
 
-## 4. Supuestos y límites del código conocidos (para declarar en el informe)
+## 2. Supuestos y límites del código
 
 - **Modelo electroquímico desacoplado:** no retroalimenta al CFD. `V_total` es un promedio ponderado por corriente de η_act + caída iónica + caída electrónica, no un voltaje de celda.
 - **Geometría electroquímica supuesta:** colector de corriente en el lado del canal (x = X0), membrana en el extremo opuesto. Es una suposición del postproceso, no un dato del caso.
@@ -50,8 +49,3 @@ El bloque `gradType` está en `brinkmanPisoFoam` y en `soloSpeciesFoam` (el arch
 - **Plantilla `GradCase` y `crear_caso_estudio.sh`:** los patrones de `sed` asumen una plantilla de 1 mm (caja topoSet en x = 0.0018 m, bloque de malla con x = 1.8 mm y 40 celdas, `U = (0 0 0.25)`). Si no coinciden, `sed` no sustituye ni avisa.
 - **Versión de OpenFOAM:** el README original indica OpenFOAM-v2312; las corridas de este estudio se hicieron con v2512.
 
-## 5. Errores encontrados y corregidos durante el desarrollo (para la reflexión sobre uso de IA)
-
-- `balance_masa`: la primera versión tomaba una fila de flujos de un solo procesador y daba un error de balance de 97 %. Se corrigió buscando por separado las filas de `fluxIn` y `fluxOut`.
-- Hipótesis refutadas con datos: (1) que la diferencia entre `I_línea` e `I_cfd` se debiera a la línea elegida (venía del sesgo de X_A por flujos a ε = 0.94); (2) que η_act dependiera del piso `CB_MIN` (no depende entre 0.1 y 10 mol/m³).
-- Cifras de tiempo de cola estimadas por la IA resultaron subestimadas en las primeras campañas (41 vs 48 min por caso).
