@@ -25,6 +25,7 @@ En este caso, se propone un modelo representado por:
 
 <img width="3000" height="1680" alt="esquema_fisico" src="https://github.com/user-attachments/assets/cbbbab91-46ee-4dda-81f5-07e821ddb1fb" />
 
+
 Las ecuaciones que rigen el modelo son las sigientes:
 
 
@@ -51,11 +52,13 @@ a(ε)   = 4(1 − ε) / d_f                        (fibras cilíndricas)
 ε ∂(ρ Y_A)/∂t + ∇·(ρ φ Y_A) − ∇·( ρ F_eff D ∇Y_A ) = a(ε) · R(Y_A)
 ```
 4. Condiciones de borde (0/U, 0/A)
+```bash
 Entrada: U = (0, 0, U_in) y Y_A = 0.0496 (fracción másica de V(IV)).
 Salida: ∂U/∂z = 0, Y_A tipo inletOutlet.
 Paredes, membrana y extremos del electrodo (e_in_wall, e_out_wall): no deslizamiento y ∂Y/∂n = 0.
+```
 
-5. Métricas
+6. Métricas
 ```bash
 X_A      = 1 − |φ_out| / |φ_in|                 (flujos, functionObject conversionXA)
 X_A,rx   = ( ∫ reacción + d(acumulación)/dt ) / φ_in   (balance_masa_especie_A.py)
@@ -145,10 +148,8 @@ A partir de esto, se obtiene los siguientes principales:
 Análisis e interpretación de resultados 
 
 Dentro de los principales hallazgos, se determina que:
-El gradiente de porosidad tiene un efecto mínimo en la conversión de especies, ya que en general la conversión varía hasta un máximo de 5.7% en las simulaciones realizadas. Inicialmente, se realizan simulaciones con electrodos de 1mm donde se puede ver el efecto máximo en la conversión de especie, sin embargo, a medida que se incrementa el espesor a 3, 5 y 7 mm, la conversión pasa de 3,2, 1,9 a un mínimo de 0,7%, lo que podría estar dado principalmente por la dificultad de la difusión del electrolito y la especie electroactiva en el espesor del electrodo, perdiendo una parte importante de la superficie electroactiva por el agotamiento de las especies.
 
-
-Respecto a la caída de presión, en todos los perfiles analizados (3, 5 y 7 mm con 3 perfiles de porosidad) las diferencias son prácticamente despreciables, por lo que no es posible establecer un espesor o porosidad óptima usando la caída de presión como criterio en este modelo. Esto, en parte podría ser causa de la configuración del flujo, que en este caso es “flow by”, y, por lo tanto, el electrolito pasa por el lado del electrodo, donde la especie entra a este por difusión y la mayoría de la reacción ocurre cerca del canal, limitando la llegada de la especie. En otros estudios, como el de Gao et al. la configuración es “flow-through” y por lo tanto el electrolito atraviesa el electrodo, facilitando el transporte de más especie desde el canal hasta la membrana. Si bien, en ambos casos el gradiente de porosidad cumple con ser perpendicular a la membrana, en el caso de Gao hay mayor disponibilidad de especie en todo el electrodo.
+La caída de presión, en todos los perfiles analizados (3, 5 y 7 mm con 3 perfiles de porosidad) las diferencias son prácticamente despreciables, por lo que no es posible establecer un espesor o porosidad óptima usando la caída de presión como criterio en este modelo. Esto, en parte podría ser causa de la configuración del flujo, que en este caso es “flow by”, y, por lo tanto, el electrolito pasa por el lado del electrodo, donde la especie entra a este por difusión y la mayoría de la reacción ocurre cerca del canal, limitando la llegada de la especie. En otros estudios, como el de Gao et al. la configuración es “flow-through” y por lo tanto el electrolito atraviesa el electrodo, facilitando el transporte de más especie desde el canal hasta la membrana. Si bien, en ambos casos el gradiente de porosidad cumple con ser perpendicular a la membrana, en el caso de Gao hay mayor disponibilidad de especie en todo el electrodo.
 
 
  Respecto a la electroquímica obtenida, los resultados preliminares muestran que al aumentar el espesor del electrodo con gradiente de porosidad aumenta la caída potencial electrónica como tendencia general. Además, si bien el caso modelado en este proyecto no posee la misma configuración de Gao y por lo tanto no es directamente comparable, vale la pena mencionar que cuando la porosidad es más alta cerca del canal, la caída de potencial óhmica se incrementa considerablemente dado que a mayor porosidad hay menos material conductor, justamente en las cercanías del colector que es donde están todos los electrones deben llegar, generando pérdida de en la conducción. En cambio, en el caso con porosidad contante la pérdida que domina es la iónica, congruente con que en esta configuración los electrones salen casi de inmediato por el colector, mientras los iones deben cruzar todo el espesor hasta la membrana, haciendo que la caída iónica domine y crezca con el espesor.
@@ -165,7 +166,6 @@ La Figura muestra este efecto para un electrodo de 4 mm y U = 0,25 m/s, donde se
 Conclusiones
 
 El modelo desarrollado permite determinar el efecto de la porosidad en la conversión de especies y la caída de presión para un electrodo poroso con una configuración “flow by”, donde se observa que la gradiente de porosidad tiene un efecto mínimo en la conversión, y a medida que incrementa el espesor del electrodo el efecto es prácticamente nulo, con valores que alcanzan un máximo de 5,7% a 1 mm y llegan a 0,7% a 7mm. Respecto a la caída de presión en todos los casos estudiados, no se observa un efecto considerable con variaciones menores al 1,5%.
-
 
 Respecto a la caída de potencial, cuando la porosidad es más alta cerca del colector aumentan las perdidas electrónicas asociada a la falta de material conductor para transportar los electrones, mientras que con porosidad constante, las pérdidas de potencial iónicas se incrementan ante la dificultade los iones de atravesar el electrodo hacía la membrana de intercambio iónico. 
 
