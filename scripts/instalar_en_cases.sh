@@ -5,7 +5,7 @@
 # Uso    : ./scripts/instalar_en_cases.sh        (RFB=<ruta> si el repo no esta en ~/rfb-openfoam)
 RFB=${RFB:-$HOME/rfb-openfoam}
 [ -d "$RFB/cases" ] || { echo "no existe $RFB/cases"; exit 1; }
-for f in estudio_perfiles_porosidad.sh crear_caso_estudio.sh campana_*.sh; do
+for f in estudio_perfiles_porosidad.sh crear_caso_estudio.sh $(cd "$RFB/scripts" && ls campana_*.sh); do
   cp -f "$RFB/scripts/$f" "$RFB/cases/$f" && chmod +x "$RFB/cases/$f" && echo "copiado $f"
 done
 [ -d "$RFB/cases/GradCase" ] || echo "AVISO: falta la plantilla cases/GradCase (la usa crear_caso_estudio.sh); ver docs/CAMBIOS_CODIGO.md"
